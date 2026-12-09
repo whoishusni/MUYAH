@@ -10,6 +10,7 @@ package id.husni.muyah.ui.search
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,23 +27,27 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -57,10 +62,13 @@ import id.husni.muyah.ui.components.CategoryBannerTopBar
 import id.husni.muyah.ui.components.DictionaryEntry
 import id.husni.muyah.ui.components.DictionaryItemCard
 import id.husni.muyah.ui.components.rememberArabicTts
+import id.husni.muyah.ui.theme.BorderWarm
 import id.husni.muyah.ui.theme.MainOrange
 import id.husni.muyah.ui.theme.MuyahTheme
 import id.husni.muyah.ui.theme.RubikFontFamily
 import id.husni.muyah.ui.theme.SecondaryFontColor
+import id.husni.muyah.ui.theme.SurfaceWhite
+import id.husni.muyah.ui.theme.TextPrimary
 import org.koin.androidx.compose.koinViewModel
 
 class SearchActivity : ComponentActivity() {
@@ -110,10 +118,16 @@ fun SearchScreen(
 
     Scaffold(
         modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CategoryBannerTopBar(
                 title = stringResource(id = R.string.result),
                 backgroundRes = R.drawable.bg_search,
+                subtitle = if (!isLoading && query.isNotBlank()) {
+                    "${results.size} kosakata ditemukan"
+                } else {
+                    "Pencarian lintas kategori"
+                },
                 onBackClick = onBackClick
             )
         }
@@ -123,49 +137,64 @@ fun SearchScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            OutlinedTextField(
-                value = query,
-                onValueChange = onQueryChange,
-                placeholder = {
-                    Text(
-                        text = stringResource(id = R.string.search),
-                        fontFamily = RubikFontFamily,
-                        fontSize = 14.sp
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = stringResource(id = R.string.search)
-                    )
-                },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        IconButton(onClick = { onQueryChange("") }) {
-                            Icon(
-                                imageVector = Icons.Default.Clear,
-                                contentDescription = "Clear"
-                            )
-                        }
-                    }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = MainOrange,
-                    cursorColor = MainOrange
-                ),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(
-                    onSearch = {
-                        onQueryChange(query)
-                        keyboardController?.hide()
-                    }
-                ),
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 10.dp)
-            )
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                shape = RoundedCornerShape(14.dp),
+                color = SurfaceWhite,
+                shadowElevation = 2.dp,
+                border = BorderStroke(1.dp, BorderWarm)
+            ) {
+                TextField(
+                    value = query,
+                    onValueChange = onQueryChange,
+                    placeholder = {
+                        Text(
+                            text = "Cari kata bahasa Indonesia...",
+                            color = SecondaryFontColor,
+                            fontFamily = RubikFontFamily,
+                            fontSize = 14.sp
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Rounded.Search,
+                            contentDescription = stringResource(id = R.string.search),
+                            tint = SecondaryFontColor
+                        )
+                    },
+                    trailingIcon = {
+                        if (query.isNotEmpty()) {
+                            IconButton(onClick = { onQueryChange("") }) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Clear,
+                                    contentDescription = "Hapus",
+                                    tint = SecondaryFontColor
+                                )
+                            }
+                        }
+                    },
+                    singleLine = true,
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        cursorColor = MainOrange,
+                        focusedTextColor = TextPrimary,
+                        unfocusedTextColor = TextPrimary
+                    ),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(
+                        onSearch = {
+                            onQueryChange(query)
+                            keyboardController?.hide()
+                        }
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
             Box(
                 modifier = Modifier
@@ -182,23 +211,37 @@ fun SearchScreen(
 
                     results.isEmpty() -> {
                         Column(
-                            modifier = Modifier.align(Alignment.Center),
+                            modifier = Modifier
+                                .align(Alignment.Center)
+                                .padding(horizontal = 32.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             LottieAnimation(
                                 composition = emptyComposition,
                                 iterations = LottieConstants.IterateForever,
-                                modifier = Modifier.size(200.dp)
+                                modifier = Modifier.size(180.dp)
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = if (query.isBlank()) {
-                                    "Masukkan kata bahasa Indonesia"
+                                    "Ketik kata bahasa Indonesia"
                                 } else {
                                     "Kata \"$query\" tidak ditemukan"
                                 },
+                                color = TextPrimary,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = RubikFontFamily
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = if (query.isBlank()) {
+                                    "Cari kosakata dari kategori Kantor, Kampus, Pasar, dan Rumah Sakit."
+                                } else {
+                                    "Coba gunakan kata kunci lain yang lebih umum."
+                                },
                                 color = SecondaryFontColor,
-                                fontSize = 14.sp,
+                                fontSize = 13.sp,
                                 fontFamily = RubikFontFamily
                             )
                         }
@@ -207,7 +250,7 @@ fun SearchScreen(
                     else -> {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(vertical = 7.dp),
+                            contentPadding = PaddingValues(bottom = 16.dp),
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             items(
@@ -220,7 +263,8 @@ fun SearchScreen(
                                         word = result.word,
                                         meaning = result.meaning,
                                         example = result.example,
-                                        exampleMeaning = result.exampleMeaning
+                                        exampleMeaning = result.exampleMeaning,
+                                        category = result.category
                                     ),
                                     onSpeakClick = onSpeakClick
                                 )
@@ -233,7 +277,7 @@ fun SearchScreen(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, widthDp = 390, heightDp = 844)
 @Composable
 private fun SearchScreenPreview() {
     MuyahTheme {

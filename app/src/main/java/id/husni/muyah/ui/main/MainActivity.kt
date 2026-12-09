@@ -10,9 +10,10 @@ package id.husni.muyah.ui.main
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Image
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,20 +24,30 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.rounded.Business
+import androidx.compose.material.icons.rounded.LocalHospital
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -47,12 +58,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -67,14 +80,21 @@ import id.husni.muyah.ui.hospital.HospitalActivity
 import id.husni.muyah.ui.market.MarketActivity
 import id.husni.muyah.ui.office.OfficeActivity
 import id.husni.muyah.ui.search.SearchActivity
+import id.husni.muyah.ui.theme.BorderWarm
 import id.husni.muyah.ui.theme.MainOrange
 import id.husni.muyah.ui.theme.MuyahTheme
+import id.husni.muyah.ui.theme.OrangeSoftTint
 import id.husni.muyah.ui.theme.RubikFontFamily
 import id.husni.muyah.ui.theme.SecondaryFontColor
+import id.husni.muyah.ui.theme.SurfaceWhite
+import id.husni.muyah.ui.theme.TextPrimary
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(MainOrange.toArgb())
+        )
         MobileAds.initialize(this) {}
 
         setContent {
@@ -113,170 +133,181 @@ fun MainScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .verticalScroll(scrollState)
+            .navigationBarsPadding()
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(222.dp)
+                .clip(RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp))
                 .background(MainOrange)
+                .statusBarsPadding()
+                .padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 52.dp)
         ) {
-
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 20.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 45.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Column(modifier = Modifier.padding(top = 8.dp)) {
-                        Text(
-                            text = stringResource(id = R.string.greet_one),
-                            color = Color.White,
-                            fontSize = 25.sp,
-                            fontFamily = RubikFontFamily
-                        )
-                        Text(
-                            text = stringResource(id = R.string.greet_two),
-                            color = Color.White,
-                            fontSize = 18.sp,
-                            fontFamily = RubikFontFamily
-                        )
-                    }
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_carbon_user_avatar_filled),
-                        contentDescription = stringResource(id = R.string.app_name),
-                        modifier = Modifier.size(74.dp)
+                Column {
+                    Text(
+                        text = "${stringResource(id = R.string.app_name)} • Kamus",
+                        color = Color.White.copy(alpha = 0.85f),
+                        fontSize = 13.sp,
+                        fontFamily = RubikFontFamily
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(id = R.string.greet_one),
+                        color = Color.White,
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = RubikFontFamily
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = stringResource(id = R.string.greet_two),
+                        color = Color.White.copy(alpha = 0.9f),
+                        fontSize = 15.sp,
+                        fontFamily = RubikFontFamily
                     )
                 }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = stringResource(id = R.string.search_word),
-                    color = Color.White,
-                    fontSize = 14.sp,
-                    fontFamily = RubikFontFamily,
-                    modifier = Modifier.padding(start = 4.dp, bottom = 5.dp)
-                )
-
-                TextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    placeholder = {
-                        Text(
-                            text = stringResource(id = R.string.search),
-                            fontFamily = RubikFontFamily,
-                            fontSize = 14.sp
-                        )
-                    },
-                    leadingIcon = {
-                        IconButton(onClick = {
-                            val trimmed = searchQuery.trim()
-                            if (trimmed.isNotEmpty()) {
-                                onSearchSubmit(trimmed)
-                            }
-                        }) {
-                            Icon(
-                                imageVector = Icons.Default.Search,
-                                contentDescription = stringResource(id = R.string.search)
-                            )
-                        }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = Color.White,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent
-                    ),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(
-                        onSearch = {
-                            val trimmed = searchQuery.trim()
-                            if (trimmed.isNotEmpty()) {
-                                onSearchSubmit(trimmed)
-                            }
-                        }
-                    ),
+                Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                )
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.22f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Person,
+                        contentDescription = stringResource(id = R.string.app_name),
+                        tint = Color.White,
+                        modifier = Modifier.size(26.dp)
+                    )
+                }
             }
+        }
+
+        // Bridging search bar overlapping the bottom of the orange header
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .offset(y = (-28).dp),
+            shape = RoundedCornerShape(14.dp),
+            color = SurfaceWhite,
+            shadowElevation = 6.dp,
+            border = BorderStroke(1.dp, BorderWarm)
+        ) {
+            TextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = {
+                    Text(
+                        text = "Cari kata bahasa Indonesia...",
+                        color = SecondaryFontColor,
+                        fontFamily = RubikFontFamily,
+                        fontSize = 14.sp
+                    )
+                },
+                leadingIcon = {
+                    IconButton(onClick = {
+                        val trimmed = searchQuery.trim()
+                        if (trimmed.isNotEmpty()) {
+                            onSearchSubmit(trimmed)
+                        }
+                    }) {
+                        Icon(
+                            imageVector = Icons.Rounded.Search,
+                            contentDescription = stringResource(id = R.string.search),
+                            tint = SecondaryFontColor
+                        )
+                    }
+                },
+                singleLine = true,
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    cursorColor = MainOrange,
+                    focusedTextColor = TextPrimary,
+                    unfocusedTextColor = TextPrimary
+                ),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(
+                    onSearch = {
+                        val trimmed = searchQuery.trim()
+                        if (trimmed.isNotEmpty()) {
+                            onSearchSubmit(trimmed)
+                        }
+                    }
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
         }
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
+                .offset(y = (-8).dp)
         ) {
-            Spacer(modifier = Modifier.height(31.dp))
-
-            Text(
-                text = stringResource(id = R.string.adv),
-                color = SecondaryFontColor,
-                fontSize = 16.sp,
-                fontFamily = RubikFontFamily
-            )
-
-            Spacer(modifier = Modifier.height(5.dp))
-
-            AdBannerCard()
-
-            Spacer(modifier = Modifier.height(31.dp))
-
             Text(
                 text = stringResource(id = R.string.word_category),
-                color = SecondaryFontColor,
-                fontSize = 16.sp,
+                color = TextPrimary,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
                 fontFamily = RubikFontFamily
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 CategoryCard(
                     title = stringResource(id = R.string.office),
-                    iconRes = R.drawable.ic_office_table,
+                    subtitle = "Kosakata",
+                    icon = Icons.Rounded.Business,
                     onClick = onOfficeClick,
                     modifier = Modifier.weight(1f)
                 )
                 CategoryCard(
                     title = stringResource(id = R.string.campus),
-                    iconRes = R.drawable.ic_campus,
+                    subtitle = "Kosakata",
+                    icon = Icons.Rounded.School,
                     onClick = onCampusClick,
                     modifier = Modifier.weight(1f)
                 )
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 CategoryCard(
                     title = stringResource(id = R.string.market),
-                    iconRes = R.drawable.ic_market,
+                    subtitle = "Kosakata",
+                    icon = Icons.Rounded.Storefront,
                     onClick = onMarketClick,
                     modifier = Modifier.weight(1f)
                 )
                 CategoryCard(
                     title = stringResource(id = R.string.hospital),
-                    iconRes = R.drawable.ic_hospital,
+                    subtitle = "Kosakata",
+                    icon = Icons.Rounded.LocalHospital,
                     onClick = onHospitalClick,
                     modifier = Modifier.weight(1f)
                 )
             }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            AdBannerCard()
 
             Spacer(modifier = Modifier.height(24.dp))
         }
@@ -292,9 +323,10 @@ private fun AdBannerCard(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .height(102.dp),
-        shape = RoundedCornerShape(7.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, BorderWarm),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        colors = CardDefaults.cardColors(containerColor = SurfaceWhite)
     ) {
         if (isInPreview) {
             Box(
@@ -302,8 +334,9 @@ private fun AdBannerCard(modifier: Modifier = Modifier) {
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "AdMob Banner (320x100)",
+                    text = stringResource(id = R.string.adv),
                     color = SecondaryFontColor,
+                    fontSize = 14.sp,
                     fontFamily = RubikFontFamily
                 )
             }
@@ -325,44 +358,58 @@ private fun AdBannerCard(modifier: Modifier = Modifier) {
 @Composable
 private fun CategoryCard(
     title: String,
-    @DrawableRes iconRes: Int,
+    subtitle: String,
+    icon: ImageVector,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier
-            .height(84.dp)
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(7.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        modifier = modifier.clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, BorderWarm),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        colors = CardDefaults.cardColors(containerColor = SurfaceWhite)
     ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.Start
         ) {
-            Icon(
-                painter = painterResource(id = iconRes),
-                contentDescription = title,
-                tint = Color.Unspecified,
-                modifier = Modifier.size(36.dp)
-            )
-            Spacer(modifier = Modifier.height(6.dp))
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(OrangeSoftTint),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = title,
+                    tint = MainOrange,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+            Spacer(modifier = Modifier.height(14.dp))
             Text(
                 text = title,
-                color = MainOrange,
+                color = TextPrimary,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = RubikFontFamily
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = subtitle,
+                color = SecondaryFontColor,
                 fontSize = 13.sp,
-                fontFamily = RubikFontFamily,
-                textAlign = TextAlign.Center
+                fontFamily = RubikFontFamily
             )
         }
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, widthDp = 390, heightDp = 844)
 @Composable
 private fun MainScreenPreview() {
     MuyahTheme {

@@ -8,12 +8,17 @@ import androidx.compose.ui.graphics.Color
 private val MuyahLightColorScheme = lightColorScheme(
     primary = MainOrange,
     onPrimary = Color.White,
+    primaryContainer = OrangeSoftTint,
+    onPrimaryContainer = MainOrange,
     secondary = SecondaryFontColor,
     onSecondary = Color.White,
     background = BackgroundLight,
     onBackground = TextPrimary,
     surface = SurfaceWhite,
-    onSurface = TextPrimary
+    onSurface = TextPrimary,
+    surfaceVariant = SurfaceInset,
+    onSurfaceVariant = SecondaryFontColor,
+    outline = BorderWarm
 )
 
 @Composable
