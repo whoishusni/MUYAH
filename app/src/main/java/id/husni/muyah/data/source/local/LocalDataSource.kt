@@ -8,6 +8,7 @@ package id.husni.muyah.data.source.local
 
 import androidx.lifecycle.LiveData
 import id.husni.muyah.data.source.local.database.MuyahDao
+import id.husni.muyah.data.source.local.database.SearchWordResult
 import id.husni.muyah.data.source.local.entity.Campus
 import id.husni.muyah.data.source.local.entity.Hospital
 import id.husni.muyah.data.source.local.entity.Market
@@ -31,5 +32,11 @@ class LocalDataSource(private val muyahDao: MuyahDao) {
     suspend fun insertHospital(list: List<Hospital>) = muyahDao.insertHospital(list)
     fun getAllHospital(): LiveData<List<Hospital>> = muyahDao.getAllHospital()
 
-
+    //search & counts
+    suspend fun getOfficeCount(): Int = muyahDao.getOfficeCount()
+    suspend fun getCampusCount(): Int = muyahDao.getCampusCount()
+    suspend fun getMarketCount(): Int = muyahDao.getMarketCount()
+    suspend fun getHospitalCount(): Int = muyahDao.getHospitalCount()
+    suspend fun searchIndonesianWords(query: String): List<SearchWordResult> =
+        muyahDao.searchIndonesianWords(query)
 }

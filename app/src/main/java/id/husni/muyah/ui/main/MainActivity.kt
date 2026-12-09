@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -174,10 +175,17 @@ fun MainScreen(
                         )
                     },
                     leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = stringResource(id = R.string.search)
-                        )
+                        IconButton(onClick = {
+                            val trimmed = searchQuery.trim()
+                            if (trimmed.isNotEmpty()) {
+                                onSearchSubmit(trimmed)
+                            }
+                        }) {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = stringResource(id = R.string.search)
+                            )
+                        }
                     },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
@@ -190,7 +198,10 @@ fun MainScreen(
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(
                         onSearch = {
-                            onSearchSubmit(searchQuery)
+                            val trimmed = searchQuery.trim()
+                            if (trimmed.isNotEmpty()) {
+                                onSearchSubmit(trimmed)
+                            }
                         }
                     ),
                     modifier = Modifier

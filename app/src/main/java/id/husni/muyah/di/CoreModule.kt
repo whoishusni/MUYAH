@@ -15,6 +15,7 @@ import id.husni.muyah.ui.campus.CampusViewModel
 import id.husni.muyah.ui.hospital.HospitalViewModel
 import id.husni.muyah.ui.market.MarketViewModel
 import id.husni.muyah.ui.office.OfficeViewModel
+import id.husni.muyah.ui.search.SearchViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -40,4 +41,5 @@ val viewModelModule = module {
     viewModel { CampusViewModel(get()) }
     viewModel { MarketViewModel(get()) }
     viewModel { HospitalViewModel(get()) }
+    viewModel { SearchViewModel(get()) }
 }
