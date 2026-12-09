@@ -16,14 +16,14 @@ import id.husni.muyah.ui.hospital.HospitalViewModel
 import id.husni.muyah.ui.market.MarketViewModel
 import id.husni.muyah.ui.office.OfficeViewModel
 import org.koin.android.ext.koin.androidContext
-import org.koin.androidx.viewmodel.dsl.viewModel
+import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val databaseModule = module {
     factory { get<MuyahDatabase>().muyahDao() }
     single {
         Room.databaseBuilder(androidContext(), MuyahDatabase::class.java, "muyah.db")
-            .fallbackToDestructiveMigration()
+            .fallbackToDestructiveMigration(true)
             .build()
     }
 }

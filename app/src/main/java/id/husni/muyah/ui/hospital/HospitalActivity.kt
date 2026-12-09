@@ -8,66 +8,44 @@
 package id.husni.muyah.ui.hospital
 
 import android.os.Bundle
-import android.view.MenuItem
-import android.view.View
-import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
-import id.husni.muyah.databinding.ActivityHospitalBinding
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.ui.res.stringResource
+import id.husni.muyah.R
+import id.husni.muyah.ui.components.CategoryDictionaryScreen
+import id.husni.muyah.ui.components.DictionaryEntry
+import id.husni.muyah.ui.components.rememberArabicTts
+import id.husni.muyah.ui.theme.MuyahTheme
 import id.husni.muyah.utils.AddDataHelper
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.koin.androidx.viewmodel.ext.android.viewModel
+import org.koin.androidx.compose.koinViewModel
 
-class HospitalActivity : AppCompatActivity() {
-    lateinit var binding: ActivityHospitalBinding
-    private val viewModel: HospitalViewModel by viewModel()
+class HospitalActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityHospitalBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-        setSupportActionBar(binding.detailToolbar)
+        setContent {
+            MuyahTheme {
+                val viewModel: HospitalViewModel = koinViewModel()
+                val items by viewModel.getAllHospital().observeAsState()
+                val speak = rememberArabicTts()
 
-        val adapters = HospitalAdapter()
-        supportActionBar?.apply {
-            title = ""
-            setDisplayHomeAsUpEnabled(true)
-            setHomeButtonEnabled(true)
-        }
+                LaunchedEffect(Unit) {
+                    viewModel.insertHospital(AddDataHelper.addHospital())
+                }
 
-        binding.hospitalRv.apply{
-            layoutManager = LinearLayoutManager(context)
-            setHasFixedSize(true)
-            adapter = adapters
-        }
-
-        lifecycleScope.launch {
-            withContext(Dispatchers.Main){
-                true.showProgressBar()
-                viewModel.insertHospital(AddDataHelper.addHospital())
-                viewModel.getAllHospital().observe(this@HospitalActivity, { hospital ->
-                    if (hospital != null) {
-                        false.showProgressBar()
-                        adapters.setHospitalData(hospital)
-                    }
-                })
+                CategoryDictionaryScreen(
+                    title = stringResource(id = R.string.hospital),
+                    bannerRes = R.drawable.bg_hospital,
+                    entries = items.orEmpty().map {
+                        DictionaryEntry(it.id, it.word, it.meaning, it.example, it.exampleMeaning)
+                    },
+                    isLoading = items == null,
+                    onBackClick = { onBackPressedDispatcher.onBackPressed() },
+                    onSpeakClick = speak
+                )
             }
         }
     }
-
-    private fun Boolean.showProgressBar() {
-        if (this) {
-            binding.progressBar.visibility = View.VISIBLE
-        } else {
-            binding.progressBar.visibility = View.GONE
-        }
-    }
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == android.R.id.home){
-            onBackPressed()
-        }
-        return super.onOptionsItemSelected(item)
-    }
 }
-

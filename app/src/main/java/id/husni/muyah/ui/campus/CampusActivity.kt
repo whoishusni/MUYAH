@@ -8,65 +8,44 @@
 package id.husni.muyah.ui.campus
 
 import android.os.Bundle
-import android.view.MenuItem
-import android.view.View
-import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
-import id.husni.muyah.databinding.ActivityCampusBinding
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.ui.res.stringResource
+import id.husni.muyah.R
+import id.husni.muyah.ui.components.CategoryDictionaryScreen
+import id.husni.muyah.ui.components.DictionaryEntry
+import id.husni.muyah.ui.components.rememberArabicTts
+import id.husni.muyah.ui.theme.MuyahTheme
 import id.husni.muyah.utils.AddDataHelper
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.koin.androidx.viewmodel.ext.android.viewModel
+import org.koin.androidx.compose.koinViewModel
 
-class CampusActivity : AppCompatActivity() {
-    lateinit var binding: ActivityCampusBinding
-    private val viewModel: CampusViewModel by viewModel()
+class CampusActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityCampusBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-        setSupportActionBar(binding.detailToolbar)
+        setContent {
+            MuyahTheme {
+                val viewModel: CampusViewModel = koinViewModel()
+                val items by viewModel.getAllCampus().observeAsState()
+                val speak = rememberArabicTts()
 
-        val adapters = CampusAdapter()
-        supportActionBar?.apply {
-            title = ""
-            setDisplayHomeAsUpEnabled(true)
-            setHomeButtonEnabled(true)
-        }
-        binding.campusRv.apply {
-            layoutManager = LinearLayoutManager(context)
-            setHasFixedSize(true)
-            adapter = adapters
-        }
-        lifecycleScope.launch {
-            withContext(Dispatchers.Main){
-                true.showProgressbar()
-                viewModel.insertCampus(AddDataHelper.addCampus())
-                viewModel.getAllCampus().observe(this@CampusActivity, {campus ->
-                    if (campus != null) {
-                        false.showProgressbar()
-                        adapters.setCampusData(campus)
-                    }
-                })
+                LaunchedEffect(Unit) {
+                    viewModel.insertCampus(AddDataHelper.addCampus())
+                }
+
+                CategoryDictionaryScreen(
+                    title = stringResource(id = R.string.campus),
+                    bannerRes = R.drawable.bg_campus,
+                    entries = items.orEmpty().map {
+                        DictionaryEntry(it.id, it.word, it.meaning, it.example, it.exampleMeaning)
+                    },
+                    isLoading = items == null,
+                    onBackClick = { onBackPressedDispatcher.onBackPressed() },
+                    onSpeakClick = speak
+                )
             }
         }
-
-    }
-
-    private fun Boolean.showProgressbar() {
-        if (this) {
-            binding.progressBar.visibility = View.VISIBLE
-        } else {
-            binding.progressBar.visibility = View.GONE
-        }
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == android.R.id.home){
-            onBackPressed()
-        }
-        return super.onOptionsItemSelected(item)
     }
 }

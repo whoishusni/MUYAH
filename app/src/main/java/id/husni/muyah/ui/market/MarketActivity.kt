@@ -8,68 +8,44 @@
 package id.husni.muyah.ui.market
 
 import android.os.Bundle
-import android.view.MenuItem
-import android.view.View
-import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
-import id.husni.muyah.databinding.ActivityMarketBinding
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.ui.res.stringResource
+import id.husni.muyah.R
+import id.husni.muyah.ui.components.CategoryDictionaryScreen
+import id.husni.muyah.ui.components.DictionaryEntry
+import id.husni.muyah.ui.components.rememberArabicTts
+import id.husni.muyah.ui.theme.MuyahTheme
 import id.husni.muyah.utils.AddDataHelper
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.koin.androidx.viewmodel.ext.android.viewModel
+import org.koin.androidx.compose.koinViewModel
 
-class MarketActivity : AppCompatActivity() {
-    lateinit var binding: ActivityMarketBinding
-    private val viewModel: MarketViewModel by viewModel()
+class MarketActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityMarketBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-        setSupportActionBar(binding.detailToolbar)
+        setContent {
+            MuyahTheme {
+                val viewModel: MarketViewModel = koinViewModel()
+                val items by viewModel.getAllMarket().observeAsState()
+                val speak = rememberArabicTts()
 
-        val adapters = MarketAdapter()
+                LaunchedEffect(Unit) {
+                    viewModel.insertMarket(AddDataHelper.addMarket())
+                }
 
-        supportActionBar?.apply {
-            title = ""
-            setDisplayHomeAsUpEnabled(true)
-            setHomeButtonEnabled(true)
-        }
-
-        binding.marketRv.apply{
-            layoutManager = LinearLayoutManager(context)
-            setHasFixedSize(true)
-            adapter = adapters
-        }
-
-        lifecycleScope.launch {
-            withContext(Dispatchers.Main){
-                true.showProgressBar()
-                viewModel.insertMarket(AddDataHelper.addMarket())
-                viewModel.getAllMarket().observe(this@MarketActivity, {market ->
-                    if (market != null) {
-                        false.showProgressBar()
-                        adapters.setMarketData(market)
-                    }
-                })
+                CategoryDictionaryScreen(
+                    title = stringResource(id = R.string.market),
+                    bannerRes = R.drawable.bg_market,
+                    entries = items.orEmpty().map {
+                        DictionaryEntry(it.id, it.word, it.meaning, it.example, it.exampleMeaning)
+                    },
+                    isLoading = items == null,
+                    onBackClick = { onBackPressedDispatcher.onBackPressed() },
+                    onSpeakClick = speak
+                )
             }
         }
     }
-
-    private fun Boolean.showProgressBar() {
-        if (this) {
-            binding.progressBar.visibility = View.VISIBLE
-        } else {
-            binding.progressBar.visibility = View.GONE
-        }
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == android.R.id.home){
-            onBackPressed()
-        }
-        return super.onOptionsItemSelected(item)
-    }
 }
-

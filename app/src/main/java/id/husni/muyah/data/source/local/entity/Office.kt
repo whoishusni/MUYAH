@@ -6,7 +6,6 @@
  */
 package id.husni.muyah.data.source.local.entity
 
-import androidx.annotation.NonNull
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
@@ -14,7 +13,6 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "office_word")
 data class Office(
     @PrimaryKey
-    @NonNull
     @ColumnInfo(name = "id")
     var id : Int,
 
